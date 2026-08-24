@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="AJ² Silver Coin Checker — an easy-to-use tool that helps everyday people screen common U.S. coins for potential silver value by weight.">
-<title>AJ² — Silver Coin Checker</title>
+<title>AJ² — Silver Coin Checker & Piggy Bank</title>
 <style>
 :root{
   --bg:#07111d;--panel:#0e1b2a;--panel2:#0a1521;--line:#29405a;--text:#f3f7fb;
@@ -47,6 +47,53 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase}
 .rangebox{margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#0c1927}
 .range-row{display:flex;gap:8px;flex-wrap:wrap}.range-pill{padding:5px 8px;border-radius:7px;font-size:11px;font-weight:800}
 .r-good{background:#123d28;color:#71e39f}.r-warn{background:#463711;color:#ffd567}.r-bad{background:#431d20;color:#ff999e}
+
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab-btn{width:auto;min-height:42px;padding:9px 14px;background:#132235;border-color:#34506c}
+.tab-btn.active{background:#1264d7;border-color:#4e98ff}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.context-ref{margin-top:12px}
+.context-ref table{min-width:0}
+.context-ref .tablewrap{margin-top:8px}
+.piggy-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.piggy-title{display:flex;gap:12px;align-items:center}
+.piggy-icon{width:52px;height:52px;border-radius:50%;border:2px solid #b8c6d3;display:flex;align-items:center;justify-content:center;font-weight:950;font-size:21px}
+.piggy-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.piggy-actions{display:grid;grid-template-columns:1.25fr .65fr .8fr;gap:9px;align-items:end}
+.piggy-actions .field-note{grid-column:1/-1}
+.secondary{background:#17283a;border-color:#3a5874}
+.danger{background:#54232a;border-color:#8b3d49}
+.smallbtn{width:auto;min-height:34px;padding:6px 9px;font-size:12px}
+.piggy-empty{padding:15px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);text-align:center}
+.piggy-list{margin-top:12px}
+.piggy-list table{min-width:700px}
+.add-piggy{margin-top:12px;max-width:340px;background:#1b7544;border-color:#42c97b}
+
+.treasure-toolbar{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin:12px 0}
+.treasure-list{display:grid;gap:10px}
+.treasure-card{border:1px solid var(--line);background:#0b1825;border-radius:12px;padding:13px}
+.treasure-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.treasure-name{font-size:18px;font-weight:950}
+.treasure-tag{font-size:11px;font-weight:900;border-radius:999px;padding:4px 8px;border:1px solid var(--line)}
+.treasure-rare{color:#ffd36a;background:#493713}
+.treasure-high{color:#ff9d9d;background:#421f25}
+.treasure-interest{color:#9fd1ff;background:#162f49}
+.treasure-meta{display:flex;gap:8px;flex-wrap:wrap;margin:7px 0}
+.treasure-look{line-height:1.55;margin-top:6px}
+.treasure-source{font-size:11px;color:var(--muted);margin-top:8px}
+.treasure-source a{color:#8fc1ff}
+@media(max-width:760px){.treasure-toolbar{grid-template-columns:1fr}}
+
+.backup-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.backup-row button{width:auto}
+@media(max-width:760px){
+ .piggy-stats{grid-template-columns:1fr 1fr}
+ .piggy-actions{grid-template-columns:1fr}
+ .piggy-actions .field-note{grid-column:auto}
+}
+
 .source-links a{color:#8fc1ff}
 footer{padding:4px 2px 18px}
 @media(max-width:760px){
@@ -80,6 +127,14 @@ footer{padding:4px 2px 18px}
     </div>
   </section>
 
+  <div class="tabs" role="tablist" aria-label="AJ2 sections">
+    <button class="tab-btn active" type="button" data-tab="checkerPanel">Checker</button>
+    <button class="tab-btn" type="button" data-tab="weightsPanel">Published Weights</button>
+    <button class="tab-btn" type="button" data-tab="piggyPanel">Silver Piggy Bank</button>
+    <button class="tab-btn" type="button" data-tab="treasurePanel">Treasure Hunt</button>
+  </div>
+
+  <div id="checkerPanel" class="tab-panel active">
   <section class="card">
     <div class="steps">
       <div>
@@ -98,7 +153,10 @@ footer{padding:4px 2px 18px}
       </div>
       <div>
         <span class="label">3 — Screen coin</span>
-        <button id="check">CHECK COIN</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="check">CHECK COIN</button>
+          <button id="resetChecker" type="button" class="secondary">RESET</button>
+        </div>
       </div>
     </div>
     <div id="refs" class="refs"></div>
@@ -107,18 +165,116 @@ footer{padding:4px 2px 18px}
       <div class="sub">You do not need to know coin dates or mint marks to start. Choose the denomination, weigh the coin on a digital scale, and let AJ² tell you whether it deserves a closer look. A 0.01 g scale is recommended.</div>
     </div>
     <div id="verify" class="verify"></div>
-  </section>
 
+    <div id="contextReference" class="context-ref"></div>
+  </section>
+  </div>
+
+  <div id="piggyPanel" class="tab-panel">
+  <section class="card" id="piggyBank">
+    <div class="piggy-head">
+      <div class="piggy-title">
+        <div class="piggy-icon">AJ<sup style="font-size:.5em;vertical-align:super">2</sup></div>
+        <div>
+          <h2 style="margin:0">Silver Piggy Bank</h2>
+          <div class="sub">Save coins you have personally verified and watch the silver value of your stash change with the spot price.</div>
+        </div>
+      </div>
+      <span class="pill">Saved on this device</span>
+    </div>
+
+    <div class="piggy-stats">
+      <div class="metric"><small>Verified coins</small><b id="stashCount">0</b></div>
+      <div class="metric"><small>Face value</small><b id="stashFace">$0.00</b></div>
+      <div class="metric"><small>Silver content</small><b id="stashOz">0.0000 oz</b></div>
+      <div class="metric"><small>Current melt value</small><b id="stashMelt">$0.00</b></div>
+    </div>
+
+    <div class="piggy-actions">
+      <div>
+        <span class="label">Verified silver coin type</span>
+        <select id="stashType"></select>
+      </div>
+      <div>
+        <span class="label">Quantity</span>
+        <input id="stashQty" type="number" min="1" step="1" value="1" inputmode="numeric">
+      </div>
+      <div>
+        <span class="label">Save</span>
+        <button id="stashAdd">ADD TO PIGGY BANK</button>
+      </div>
+      <div class="field-note">
+        <span class="label">Optional note</span>
+        <input id="stashNote" maxlength="80" placeholder="Example: Grandpa's coin jar, 1964 quarter">
+      </div>
+    </div>
+
+    <div class="notice"><b>Only add a coin after you verify it.</b> The weight checker is a screening tool. The piggy bank assumes anything you save here has been manually confirmed as the selected silver type.</div>
+
+    <div id="stashList" class="piggy-list"></div>
+
+    <div class="backup-row">
+      <button id="stashExport" class="secondary smallbtn" type="button">EXPORT BACKUP</button>
+      <button id="stashClear" class="danger smallbtn" type="button">CLEAR PIGGY BANK</button>
+    </div>
+    <div class="small" style="margin-top:8px">Your piggy bank is stored locally in this browser. AJ² does not receive or store your list. Clearing browser/site data or changing devices can remove it, so export a backup if the stash matters to you.</div>
+  </section>
+  </div>
+
+  <div id="treasurePanel" class="tab-panel">
   <section class="card">
-    <h2 style="margin:0">Published weight reference</h2>
-    <div class="notice"><b>Published weight ≠ screening range.</b> AJ² v1.1 uses a tight weight-first rule: roughly ±2% around a known silver nominal weight for a strong candidate, with only an additional ~1% on the light side for a worn-coin inspection band.  The weights in this table are official or established nominal specifications. The app uses deliberately broader household screening ranges to avoid throwing away worn or unusual candidates. Those ranges are our triage logic, not U.S. Mint manufacturing tolerances.</div>
+    <h2 style="margin:0">AJ² Treasure Hunt</h2>
+    <div class="sub" style="margin-top:5px">A separate quick-reference hunt for recognized U.S. coin varieties and errors worth setting aside for expert verification. This does not change or mix with the silver-weight checker.</div>
+
+    <div class="notice"><b>Treasure Hunt is intentionally conservative.</b> These are established varieties/errors from reputable numismatic references, not social-media “this coin is worth thousands” claims. Condition and authentication determine actual value. Do not clean a candidate coin.</div>
+
+    <div class="treasure-toolbar">
+      <div>
+        <span class="label">Choose coin to hunt</span>
+        <select id="treasureDenom">
+          <option value="penny" selected>Penny — 1¢</option>
+          <option value="nickel">Nickel — 5¢</option>
+          <option value="dime">Dime — 10¢</option>
+          <option value="quarter">Quarter — 25¢</option>
+          <option value="half">Half Dollar — 50¢</option>
+          <option value="dollar">Dollar — $1</option>
+        </select>
+      </div>
+      <div class="pill">Curated list • reviewed Aug. 24, 2026</div>
+    </div>
+
+    <div id="treasureList" class="treasure-list"></div>
+
+    <div class="small" style="margin-top:12px">
+      AJ² Treasure Hunt is a starting point, not an appraisal. If something matches the description, set it aside and verify it with a reputable coin dealer or professional grading/authentication service before making a sale decision.
+    </div>
+  </section>
+  </div>
+
+  <div id="weightsPanel" class="tab-panel">
+  <section class="card">
+    <h2 style="margin:0">Published Weight Lookup</h2>
+    <div class="sub" style="margin-top:5px">Use this tab as a standalone reference. Choose a denomination to see its published nominal weights and silver content.</div>
+    <div style="max-width:360px;margin-top:12px">
+      <span class="label">Coin denomination</span>
+      <select id="lookupDenom">
+        <option value="quarter" selected>Quarter — 25¢</option>
+        <option value="dime">Dime — 10¢</option>
+        <option value="half">Half Dollar — 50¢</option>
+        <option value="dollar">Dollar — $1</option>
+        <option value="nickel">Nickel — 5¢</option>
+      </select>
+    </div>
+    <div class="notice"><b>Published weight ≠ screening range.</b> AJ² v1.6 uses a tight weight-first rule: roughly ±2% around a known silver nominal weight for a strong candidate, with only an additional ~1% on the light side for a worn-coin inspection band.  The weights in this table are official or established nominal specifications. The app uses deliberately broader household screening ranges to avoid throwing away worn or unusual candidates. Those ranges are our triage logic, not U.S. Mint manufacturing tolerances.</div>
     <div class="tablewrap">
       <table>
         <thead><tr><th>Coin / composition</th><th>Nominal wt.</th><th>Silver</th><th>Silver oz.</th><th>Melt @ entered spot</th><th>Reference</th></tr></thead>
-        <tbody id="table"></tbody>
+        <tbody id="lookupTable"></tbody>
       </table>
     </div>
   </section>
+
+  </div>
 
   <section class="card">
     <h2 style="margin:0 0 8px">Why AJ² built this</h2>
@@ -144,6 +300,8 @@ footer{padding:4px 2px 18px}
 <script>
 (() => {
 const OZ=31.1034768;
+const STASH_KEY="aj2SilverPiggyBankV1";
+const faceValues={nickel:.05,dime:.10,quarter:.25,half:.50,dollar:1};
 
 const refs=[
  {d:"quarter",name:"90% silver quarter",wt:6.25,p:.90,asw:.18084,ref:"PCGS / historic U.S."},
@@ -167,6 +325,69 @@ const refs=[
  {d:"nickel",name:"wartime silver-alloy Jefferson nickel",wt:5.00,p:.35,asw:.05626,ref:"historic U.S."},
  {d:"nickel",name:"standard Jefferson nickel",wt:5.00,p:0,asw:0,ref:"U.S. Mint"}
 ];
+
+
+const treasures=[
+ {d:"penny",name:"1943 Bronze/Copper Lincoln Cent",year:"1943",mint:"Any genuine bronze/copper issue",level:"Extremely Rare",cls:"treasure-high",
+  look:"Most 1943 cents were zinc-coated steel. A genuine 1943 cent struck on a bronze/copper planchet is a famous rarity. A quick first clue: steel cents are attracted to a magnet; genuine bronze pieces are not. Authentication is essential.",
+  source:"U.S. Mint / major grading references",url:"https://www.usmint.gov/learn/coins-and-medals/circulating-coins/penny"},
+ {d:"penny",name:"1955 Doubled Die Obverse Lincoln Cent",year:"1955",mint:"Philadelphia / no mint mark",level:"Major Variety",cls:"treasure-high",
+  look:"Look for strong, obvious doubling on the date, LIBERTY, and IN GOD WE TRUST. This is true hub doubling, not flat shelf-like machine doubling.",
+  source:"PCGS CoinFacts",url:"https://www.pcgs.com/coinfacts/coin/2825"},
+ {d:"penny",name:"1969-S Doubled Die Obverse Lincoln Cent",year:"1969-S",mint:"San Francisco",level:"Extremely Rare",cls:"treasure-high",
+  look:"Strong doubling appears on the date, LIBERTY, and IN GOD WE TRUST. For the genuine variety, the S mint mark itself should not show the same doubled-die effect.",
+  source:"PCGS CoinFacts",url:"https://www.pcgs.com/coinfacts/coin/1969-s-1c-doubled-die-obverse-rd/2923"},
+
+ {d:"nickel",name:"1937-D Three-Legged Buffalo Nickel",year:"1937-D",mint:"Denver",level:"Famous Variety",cls:"treasure-high",
+  look:"On the reverse, the bison's front right leg is almost completely missing, though the hoof remains. Genuine examples also show established die diagnostics; altered normal nickels exist.",
+  source:"PCGS CoinFacts",url:"https://www.pcgs.com/coinfacts/coin/1937-d-5c-3-legs/3982/65"},
+
+ {d:"dime",name:"1942/1 Mercury Dime Overdate",year:"1942/1",mint:"Philadelphia",level:"Major Variety",cls:"treasure-high",
+  look:"Look closely at the date: traces of the underlying 1941 date remain, and the 4 shows distinctive doubling/notching. Doubling is also reported in portions of the obverse lettering.",
+  source:"PCGS CoinFacts",url:"https://www.pcgs.com/coinfacts/coin/details/5037"},
+
+ {d:"quarter",name:"2004-D Wisconsin Extra Leaf — High",year:"2004-D",mint:"Denver",level:"Major State Quarter Variety",cls:"treasure-rare",
+  look:"On the reverse corn stalk, look for an extra leaf-like feature on the left side of the corn. The High Leaf version places the extra feature higher than the Low Leaf variety.",
+  source:"PCGS CoinFacts",url:"https://www.pcgs.com/coinfacts/coin/2004-d-25c-wisconsin-extra-leaf-high/914033/64"},
+ {d:"quarter",name:"2004-D Wisconsin Extra Leaf — Low",year:"2004-D",mint:"Denver",level:"Major State Quarter Variety",cls:"treasure-rare",
+  look:"On the reverse corn stalk, look for the recognized lower-position extra leaf-like feature on the left side of the corn.",
+  source:"PCGS CoinFacts",url:"https://www.pcgs.com/coinfacts/coin/2004-d-25c-wisconsin-extra-leaf-low/814033/64"},
+
+ {d:"half",name:"1964 Accented Hair Kennedy Half — Proof",year:"1964 Proof",mint:"Philadelphia proof issue",level:"Scarce One-Year Variety",cls:"treasure-rare",
+  look:"Look for heavier hair detail above Kennedy's ear. Another diagnostic is a weak or mostly missing lower-left serif on the I in LIBERTY. This variety occurs on early 1964 proofs.",
+  source:"PCGS",url:"https://www.pcgs.com/news/differences-between-1964-accented-hair-and-regular-kennedy-half-dollars"},
+ {d:"half",name:"1955 'Bugs Bunny' Franklin Half",year:"1955",mint:"Philadelphia",level:"Popular Die-Clash Variety",cls:"treasure-interest",
+  look:"A die clash creates a spike near Franklin's mouth that can resemble buck teeth. This is a recognized and popular Franklin half-dollar variety.",
+  source:"PCGS",url:"https://www.pcgs.com/news/bugs-bunny-franklin-half-dollars"},
+
+ {d:"dollar",name:"1972 Eisenhower Dollar — Type 2 Reverse",year:"1972",mint:"Philadelphia / no mint mark",level:"Series Key Variety",cls:"treasure-high",
+  look:"Study the Earth on the reverse. The Type 2 uses a proof-style reverse; Florida is long/funnel-like and the Caribbean islands appear unusually flat or indistinct. PCGS notes it was struck from one known reverse die.",
+  source:"PCGS CoinFacts",url:"https://www.pcgs.com/coinfacts/coin/1972-1-type-2/97409/65"},
+ {d:"dollar",name:"1971-D Eisenhower — Friendly Eagle",year:"1971-D",mint:"Denver",level:"Recognized Variety",cls:"treasure-interest",
+  look:"The reverse eagle has little or no eyebrow, giving it a friendlier expression. Additional Earth, Gulf of Mexico, tail-feather, and crater diagnostics should be checked before attribution.",
+  source:"PCGS CoinFacts",url:"https://www.pcgs.com/coinfacts/coin/509951"}
+];
+
+function renderTreasures(){
+ const d=document.getElementById("treasureDenom").value;
+ const arr=treasures.filter(x=>x.d===d);
+ const el=document.getElementById("treasureList");
+ if(!arr.length){
+   el.innerHTML=`<div class="piggy-empty">No AJ² Treasure Hunt entries are currently loaded for this denomination.</div>`;
+   return;
+ }
+ el.innerHTML=arr.map(x=>`<article class="treasure-card">
+   <div class="treasure-top">
+    <div>
+      <div class="treasure-name">${x.name}</div>
+      <div class="treasure-meta"><span class="pill">${x.year}</span><span class="pill">${x.mint}</span></div>
+    </div>
+    <span class="treasure-tag ${x.cls}">${x.level}</span>
+   </div>
+   <div class="treasure-look"><b>What to look for:</b> ${x.look}</div>
+   <div class="treasure-source">Reference: <a href="${x.url}" target="_blank" rel="noopener">${x.source}</a></div>
+ </article>`).join("");
+}
 
 // Conservative TRIAGE ranges — intentionally not claimed as mint tolerances.
 const bands={
@@ -293,12 +514,148 @@ function showRefs(){
  const d=document.getElementById("denom").value;
  document.getElementById("refs").innerHTML="<b>Nominal references:</b> "+refs.filter(x=>x.d===d).map(x=>`${x.name}: <b>${fmt(x.wt)}<span class="unit-g">g</span></b>`).join(" • ")+rangesText(d);
 }
-function renderTable(){
- const spot=Math.max(0,Number(document.getElementById("spot").value)||0);
- document.getElementById("table").innerHTML=refs.map(x=>`<tr><td>${x.name}</td><td><b>${fmt(x.wt)}<span class="unit-g">g</span></b></td>
+
+function refRowsFor(d){
+ return refs.filter(x=>x.d===d);
+}
+function rowsHtml(arr,spot){
+ return arr.map(x=>`<tr><td>${x.name}</td><td><b>${fmt(x.wt)} g</b></td>
  <td>${x.p?Math.round(x.p*1000)/10+"%":"0%"}</td><td>${x.asw?x.asw.toFixed(5):"—"}</td>
  <td>${x.asw?money(x.asw*spot):"—"}</td><td><span class="pill">${x.ref}</span></td></tr>`).join("");
 }
+function renderLookup(){
+ const spot=Math.max(0,Number(document.getElementById("spot").value)||0);
+ const d=document.getElementById("lookupDenom").value;
+ document.getElementById("lookupTable").innerHTML=rowsHtml(refRowsFor(d),spot);
+}
+function renderContextReference(){
+ const spot=Math.max(0,Number(document.getElementById("spot").value)||0);
+ const d=document.getElementById("denom").value;
+ const arr=refRowsFor(d);
+ const el=document.getElementById("contextReference");
+ const title=({quarter:"Quarter",dime:"Dime",half:"Half Dollar",dollar:"Dollar",nickel:"Nickel"})[d];
+ el.innerHTML=`<div class="rangebox">
+   <div style="font-weight:950;font-size:17px;margin-bottom:6px">${title} — known published weights</div>
+   <div class="small" style="margin-bottom:8px">These are the known nominal weights relevant to the denomination you selected.</div>
+   <div class="tablewrap"><table>
+   <thead><tr><th>Type</th><th>Expected weight</th><th>Silver</th><th>Silver oz.</th><th>Melt @ spot</th></tr></thead>
+   <tbody>${arr.map(x=>`<tr><td>${x.name}</td><td><b>${fmt(x.wt)} g</b></td><td>${x.p?Math.round(x.p*1000)/10+"%":"0%"}</td><td>${x.asw?x.asw.toFixed(5):"—"}</td><td>${x.asw?money(x.asw*spot):"—"}</td></tr>`).join("")}</tbody>
+   </table></div>
+ </div>`;
+}
+function silverRefs(){
+ return refs.filter(x=>x.asw>0);
+}
+function stashLoad(){
+ try{
+   const raw=localStorage.getItem(STASH_KEY);
+   const data=raw?JSON.parse(raw):[];
+   return Array.isArray(data)?data:[];
+ }catch(e){ return []; }
+}
+function stashSave(items){
+ try{localStorage.setItem(STASH_KEY,JSON.stringify(items));return true}
+ catch(e){return false}
+}
+function stashTypeOptions(){
+ const sel=document.getElementById("stashType");
+ sel.innerHTML=silverRefs().map((x,i)=>`<option value="${i}">${x.name} — ${x.asw.toFixed(5)} oz silver</option>`).join("");
+}
+function stashSelectedRef(){
+ const list=silverRefs();
+ const i=Math.max(0,Math.min(list.length-1,Number(document.getElementById("stashType").value)||0));
+ return list[i];
+}
+function stashRender(){
+ const items=stashLoad();
+ const spot=Math.max(0,Number(document.getElementById("spot").value)||0);
+ let count=0,face=0,oz=0;
+ items.forEach(x=>{
+   const q=Math.max(0,Number(x.qty)||0);
+   count+=q;
+   face+=(faceValues[x.d]||0)*q;
+   oz+=(Number(x.asw)||0)*q;
+ });
+ document.getElementById("stashCount").textContent=String(count);
+ document.getElementById("stashFace").textContent=money(face);
+ document.getElementById("stashOz").textContent=oz.toFixed(4)+" oz";
+ document.getElementById("stashMelt").textContent=money(oz*spot);
+
+ const box=document.getElementById("stashList");
+ if(!items.length){
+   box.innerHTML=`<div class="piggy-empty">No verified silver saved yet. When you confirm a coin, add it here and AJ² will keep a running silver total.</div>`;
+   return;
+ }
+ box.innerHTML=`<div class="tablewrap"><table>
+ <thead><tr><th>Added</th><th>Verified type</th><th>Qty</th><th>Silver oz.</th><th>Current melt</th><th>Note</th><th></th></tr></thead>
+ <tbody>${items.map((x,i)=>{
+   const q=Math.max(0,Number(x.qty)||0), itemOz=(Number(x.asw)||0)*q;
+   return `<tr>
+    <td>${x.date||"—"}</td><td>${x.name}</td><td>${q}</td><td>${itemOz.toFixed(5)}</td>
+    <td>${money(itemOz*spot)}</td><td>${x.note?escapeHtml(x.note):"—"}</td>
+    <td><button class="danger smallbtn stash-remove" type="button" data-index="${i}">Remove</button></td>
+   </tr>`;
+ }).join("")}</tbody></table></div>`;
+ box.querySelectorAll(".stash-remove").forEach(btn=>btn.addEventListener("click",()=>{
+   const i=Number(btn.dataset.index);
+   const next=stashLoad();
+   if(i>=0&&i<next.length){next.splice(i,1);stashSave(next);stashRender();}
+ }));
+}
+function escapeHtml(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+}
+function stashAdd(){
+ const ref=stashSelectedRef();
+ const qty=Math.floor(Number(document.getElementById("stashQty").value));
+ const note=document.getElementById("stashNote").value.trim();
+ if(!ref||!Number.isFinite(qty)||qty<1){alert("Enter a quantity of at least 1.");return;}
+ const items=stashLoad();
+ items.unshift({
+   date:new Date().toLocaleDateString(),
+   name:ref.name,d:ref.d,asw:ref.asw,qty,note
+ });
+ if(!stashSave(items)){
+   alert("AJ² could not save to this browser. Check browser privacy/storage settings.");
+   return;
+ }
+ document.getElementById("stashQty").value="1";
+ document.getElementById("stashNote").value="";
+ stashRender();
+}
+function stashSuggest(ref){
+ const list=silverRefs();
+ const i=list.findIndex(x=>x.name===ref.name && x.d===ref.d);
+ if(i>=0)document.getElementById("stashType").value=String(i);
+ document.getElementById("piggyBank").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function stashExport(){
+ const items=stashLoad();
+ if(!items.length){alert("Your AJ² Silver Piggy Bank is empty.");return;}
+ const payload={
+   app:"AJ2 Silver Coin Checker",
+   exported:new Date().toISOString(),
+   entries:items
+ };
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="AJ2-silver-piggy-bank-backup.json";
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function candidateSaveButton(ref){
+ if(!ref||!ref.asw)return "";
+ const safeName=escapeHtml(ref.name);
+ return `<button type="button" class="add-piggy" id="candidatePiggy">I VERIFIED IT — ADD TO PIGGY BANK</button>
+ <div class="small" style="margin-top:5px">Suggested type: ${safeName}. Verify the actual coin before saving it.</div>`;
+}
+function wireCandidateButton(ref){
+ const b=document.getElementById("candidatePiggy");
+ if(b)b.addEventListener("click",()=>stashSuggest(ref));
+}
+
+
 function check(){
  const d=document.getElementById("denom").value;
  const w=Number(document.getElementById("weight").value);
@@ -322,8 +679,9 @@ function check(){
    <div class="metric"><small>Nearest published spec</small><b>${fmt(near.wt)}<span class="unit-g">g</span></b></div>
    <div class="metric"><small>Closest match</small><b>${near.name}</b></div>
    <div class="metric"><small>Difference</small><b>${diff.toFixed(2)}<span class="unit-g">g</span></b></div></div>
-   <div class="detail">If the closest silver type is confirmed, estimated nominal melt at $${spot.toFixed(2)}/oz: <span class="money">${money(melt)}</span>.</div>`;
-   showVerify(d);return;
+   <div class="detail">If the closest silver type is confirmed, estimated nominal melt at $${spot.toFixed(2)}/oz: <span class="money">${money(melt)}</span>.</div>
+   ${candidateSaveButton(sNear)}`;
+   showVerify(d);wireCandidateButton(sNear);return;
  }
  if(level==="possible"){
    out.innerHTML=`<div class="status warn">POSSIBLE SILVER — INSPECT FURTHER</div>
@@ -332,8 +690,9 @@ function check(){
    <div class="metric"><small>Nearest published spec</small><b>${fmt(near.wt)}<span class="unit-g">g</span></b></div>
    <div class="metric"><small>Closest match</small><b>${near.name}</b></div>
    <div class="metric"><small>Difference</small><b>${diff.toFixed(2)}<span class="unit-g">g</span></b></div></div>
-   <div class="detail">If the closest silver type is confirmed, nominal melt would be about <span class="money">${money(melt)}</span>.</div>`;
-   showVerify(d);return;
+   <div class="detail">If the closest silver type is confirmed, nominal melt would be about <span class="money">${money(melt)}</span>.</div>
+   ${candidateSaveButton(sNear)}`;
+   showVerify(d);wireCandidateButton(sNear);return;
  }
  if(level==="nonsilver"){
    out.innerHTML=`<div class="status bad">LIKELY NON-SILVER BY WEIGHT</div>
@@ -347,10 +706,33 @@ function check(){
  showVerify(d);
 }
 document.getElementById("check").addEventListener("click",check);
+document.getElementById("resetChecker").addEventListener("click",()=>{
+ document.getElementById("weight").value="";
+ document.getElementById("result").innerHTML=`<div class="sub">You do not need to know coin dates or mint marks to start. Choose the denomination, weigh the coin on a digital scale, and let AJ² tell you whether it deserves a closer look. A 0.01 g scale is recommended.</div>`;
+ hideVerify();
+ renderContextReference();
+ document.getElementById("weight").focus();
+});
 document.getElementById("weight").addEventListener("keydown",e=>{if(e.key==="Enter")check()});
 document.getElementById("denom").addEventListener("change",()=>{showRefs();hideVerify()});
-document.getElementById("spot").addEventListener("input",renderTable);
-showRefs();renderTable();
+document.getElementById("spot").addEventListener("input",()=>{renderLookup();renderContextReference();stashRender();});
+document.getElementById("denom").addEventListener("change",renderContextReference);
+document.getElementById("lookupDenom").addEventListener("change",renderLookup);
+document.getElementById("treasureDenom").addEventListener("change",renderTreasures);
+document.getElementById("stashAdd").addEventListener("click",stashAdd);
+document.getElementById("stashExport").addEventListener("click",stashExport);
+document.getElementById("stashClear").addEventListener("click",()=>{
+ if(!stashLoad().length)return;
+ if(confirm("Clear every saved coin from this browser's AJ² Silver Piggy Bank?")){
+   stashSave([]);stashRender();
+ }
+});
+document.querySelectorAll(".tab-btn").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active",b===btn));
+ document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",p.id===btn.dataset.tab));
+}));
+stashTypeOptions();
+showRefs();renderLookup();renderContextReference();renderTreasures();stashRender();
 })();
 </script>
 </body>
