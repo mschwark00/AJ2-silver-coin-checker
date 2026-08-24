@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="AJ² Silver Coin Checker — an easy-to-use tool that helps everyday people screen common U.S. coins for potential silver value by weight.">
+<title>AJ² — Silver Coin Checker</title>
+<style>
+:root{
+  --bg:#07111d;--panel:#0e1b2a;--panel2:#0a1521;--line:#29405a;--text:#f3f7fb;
+  --muted:#a9b7c6;--accent:#3d8bfd;--good:#3bd57a;--warn:#f0ba38;--bad:#ef6464;
+  --silver:#dce4eb;--copper:#b76a43;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:linear-gradient(180deg,#07111d,#09131f 45%,#07111d);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input,select{font:inherit}
+.wrap{max-width:1040px;margin:auto;padding:18px}
+.hero{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:16px}
+.brand h1{margin:0;font-size:30px;line-height:1}.tag{margin-top:7px;color:var(--warn);font-weight:900;letter-spacing:.03em}.sub{color:var(--muted);line-height:1.45;margin-top:5px}
+.spot{min-width:230px;background:var(--panel);border:1px solid var(--line);padding:13px;border-radius:13px}
+.spot small,.label{display:block;color:var(--muted);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.045em;margin-bottom:6px}
+.spot input,input,select{width:100%;min-height:46px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:11px 12px;font-size:17px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:14px}
+.steps{display:grid;grid-template-columns:1.15fr 1fr .8fr;gap:12px}
+button{width:100%;min-height:46px;border:1px solid #4e98ff;border-radius:9px;background:#1264d7;color:white;font-weight:900;cursor:pointer;padding:10px}
+button:hover{filter:brightness(1.08)}
+.refs{margin-top:10px;color:var(--muted);font-size:13px;line-height:1.55}
+.result{margin-top:14px;background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:16px}
+.status{font-weight:950;font-size:28px;line-height:1.05}.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.detail{line-height:1.65;margin-top:8px}.money{font-size:22px;font-weight:950;color:var(--good)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:13px}
+.metric{border:1px solid var(--line);background:#0d1b2a;border-radius:9px;padding:10px;min-width:0}
+.metric small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;font-weight:900}.metric b{font-size:18px;overflow-wrap:anywhere}.unit-g{font-size:.52em;vertical-align:super;opacity:.72;font-weight:700;letter-spacing:-.02em;margin-left:1px}
+.verify{display:none;margin-top:14px;border:1px solid #3b5874;background:#091826;border-radius:13px;padding:14px}
+.verify.show{display:block}
+.verify-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:14px;align-items:start}
+.verify h2{font-size:20px;margin:0 0 4px}.verify ul{margin:9px 0 0;padding-left:20px;line-height:1.55}
+.visual{background:#06111b;border:1px solid var(--line);border-radius:12px;padding:8px}
+.visual svg{width:100%;height:auto;display:block}
+.notice{margin-top:12px;border-left:4px solid var(--warn);background:#1a170d;padding:9px 11px;border-radius:6px;color:#d7dfe7;font-size:12px;line-height:1.5}
+.tablewrap{overflow:auto;margin-top:10px}table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
+th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:11px;text-transform:uppercase}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 7px;font-size:10px;color:var(--muted)}
+.small{font-size:12px;color:var(--muted);line-height:1.55}
+.rangebox{margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#0c1927}
+.range-row{display:flex;gap:8px;flex-wrap:wrap}.range-pill{padding:5px 8px;border-radius:7px;font-size:11px;font-weight:800}
+.r-good{background:#123d28;color:#71e39f}.r-warn{background:#463711;color:#ffd567}.r-bad{background:#431d20;color:#ff999e}
+.source-links a{color:#8fc1ff}
+footer{padding:4px 2px 18px}
+@media(max-width:760px){
+ .hero{display:block}.spot{margin-top:12px}.steps,.verify-grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}
+ .status{font-size:23px}.wrap{padding:12px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="brand">
+      <h1><span style="letter-spacing:-.04em">AJ<sup style="font-size:.48em;vertical-align:super;opacity:.85">2</sup></span> <span style="color:var(--muted);font-weight:500">| Silver Coin Checker</span></h1>
+      <div class="tag">WEIGH FIRST. VERIFY SECOND.</div>
+      <div class="sub">A simple tool designed to help everyday people identify coins that may contain overlooked silver value.</div>
+    </div>
+    <div class="spot">
+      <small>Silver spot price — editable</small>
+      <input id="spot" type="number" min="0" step="0.01" value="68.98" inputmode="decimal">
+      <div class="small" style="margin-top:5px">Default: $68.98/oz Kitco bid, Aug. 24, 2026. Update this field whenever spot changes.</div>
+    </div>
+  </header>
+
+  <section class="card" style="background:linear-gradient(135deg,#0e1b2a,#0b2032)">
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center">
+      <div style="width:62px;height:62px;border:2px solid #b8c6d3;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#e8eef3;white-space:nowrap">AJ<sup style="font-size:.45em;vertical-align:super">2</sup></div>
+      <div>
+        <div style="font-size:18px;font-weight:900">Small tools. Practical knowledge. Real opportunity.</div>
+        <div class="sub">We believe useful knowledge should not be locked behind expertise. AJ² turns practical knowledge into simple tools that give everyday people an opportunity to recognize value, make better-informed decisions, and improve their situation.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="steps">
+      <div>
+        <span class="label">1 — Choose denomination</span>
+        <select id="denom">
+          <option value="quarter" selected>Quarter — 25¢</option>
+          <option value="dime">Dime — 10¢</option>
+          <option value="half">Half Dollar — 50¢</option>
+          <option value="dollar">Dollar — $1</option>
+          <option value="nickel">Nickel — 5¢</option>
+        </select>
+      </div>
+      <div>
+        <span class="label">2 — Enter scale weight</span>
+        <input id="weight" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Example: 6.18">
+      </div>
+      <div>
+        <span class="label">3 — Screen coin</span>
+        <button id="check">CHECK COIN</button>
+      </div>
+    </div>
+    <div id="refs" class="refs"></div>
+
+    <div id="result" class="result" aria-live="polite">
+      <div class="sub">You do not need to know coin dates or mint marks to start. Choose the denomination, weigh the coin on a digital scale, and let AJ² tell you whether it deserves a closer look. A 0.01 g scale is recommended.</div>
+    </div>
+    <div id="verify" class="verify"></div>
+  </section>
+
+  <section class="card">
+    <h2 style="margin:0">Published weight reference</h2>
+    <div class="notice"><b>Published weight ≠ screening range.</b> AJ² v1.1 uses a tight weight-first rule: roughly ±2% around a known silver nominal weight for a strong candidate, with only an additional ~1% on the light side for a worn-coin inspection band.  The weights in this table are official or established nominal specifications. The app uses deliberately broader household screening ranges to avoid throwing away worn or unusual candidates. Those ranges are our triage logic, not U.S. Mint manufacturing tolerances.</div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Coin / composition</th><th>Nominal wt.</th><th>Silver</th><th>Silver oz.</th><th>Melt @ entered spot</th><th>Reference</th></tr></thead>
+        <tbody id="table"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 style="margin:0 0 8px">Why AJ² built this</h2>
+    <div class="detail">Silver can hide in ordinary places: old change jars, inherited coins, drawers, collections, and forgotten household change. Recognizing it usually requires knowledge most people have never had a reason to learn.</div>
+    <div class="detail">AJ² exists to reduce that barrier. Instead of asking someone to become a coin expert, this tool translates part of that knowledge into a simple first step: <b>choose a coin, weigh it, and know whether it deserves another look.</b></div>
+    <div class="notice"><b>The larger idea:</b> We have the knowledge and ability to empower everyday individuals by turning useful experience into easy-to-use apps and tools. The goal is not to replace judgment or expertise. It is to give more people access to a useful starting point and the opportunity to better their situation.</div>
+  </section>
+
+  <section class="card">
+    <h2 style="margin:0 0 8px">How to use it</h2>
+    <div class="detail"><b>1.</b> Choose the denomination. &nbsp; <b>2.</b> Weigh the coin in grams. &nbsp; <b>3.</b> Enter the weight. &nbsp; <b>4.</b> Set aside anything AJ² flags for inspection. &nbsp; <b>5.</b> Use the visual guidance to verify the date, edge, mint mark, or type.</div>
+    <div class="small" style="margin-top:8px">The tool intentionally uses cautious language such as “candidate” and “inspect further.” Weight is a screening signal, not proof that a coin is genuine silver.</div>
+  </section>
+
+  <footer class="small source-links">
+    <b>Important:</b> This is a first-pass educational screening tool, not an authentication, grading, appraisal, or buying/selling service. Wear, damage, foreign coins, counterfeits, plated coins, errors, special collector issues, and scale error can affect results. Never clean a potentially collectible coin. Numismatic value can exceed silver melt value.
+    <br><br>
+    Reference basis: U.S. Mint circulating coin specifications, U.S. Mint silver proof specifications, and PCGS historical coin specifications. The app works offline once saved; live silver pricing is intentionally not required.
+    <br><br><b>AJ²</b> — Practical knowledge made usable.
+  </footer>
+</div>
+
+<script>
+(() => {
+const OZ=31.1034768;
+
+const refs=[
+ {d:"quarter",name:"90% silver quarter",wt:6.25,p:.90,asw:.18084,ref:"PCGS / historic U.S."},
+ {d:"quarter",name:"99.9% silver proof quarter",wt:6.343,p:.999,asw:6.343*.999/OZ,ref:"U.S. Mint"},
+ {d:"quarter",name:"clad quarter",wt:5.67,p:0,asw:0,ref:"U.S. Mint"},
+
+ {d:"dime",name:"90% silver dime",wt:2.50,p:.90,asw:.07234,ref:"PCGS / historic U.S."},
+ {d:"dime",name:"99.9% silver proof dime",wt:2.537,p:.999,asw:2.537*.999/OZ,ref:"U.S. Mint"},
+ {d:"dime",name:"clad dime",wt:2.268,p:0,asw:0,ref:"U.S. Mint"},
+
+ {d:"half",name:"90% silver half dollar",wt:12.50,p:.90,asw:.36169,ref:"PCGS / historic U.S."},
+ {d:"half",name:"99.9% silver proof half",wt:12.685,p:.999,asw:12.685*.999/OZ,ref:"U.S. Mint"},
+ {d:"half",name:"40% silver Kennedy half",wt:11.50,p:.40,asw:.1479,ref:"PCGS"},
+ {d:"half",name:"clad half dollar",wt:11.34,p:0,asw:0,ref:"U.S. Mint"},
+
+ {d:"dollar",name:"90% Morgan / Peace silver dollar",wt:26.73,p:.90,asw:.77344,ref:"PCGS / historic U.S."},
+ {d:"dollar",name:"40% silver Eisenhower dollar",wt:24.59,p:.40,asw:.3161,ref:"PCGS"},
+ {d:"dollar",name:"clad Eisenhower dollar",wt:22.68,p:0,asw:0,ref:"historic U.S."},
+ {d:"dollar",name:"modern small dollar",wt:8.10,p:0,asw:0,ref:"U.S. Mint"},
+
+ {d:"nickel",name:"wartime silver-alloy Jefferson nickel",wt:5.00,p:.35,asw:.05626,ref:"historic U.S."},
+ {d:"nickel",name:"standard Jefferson nickel",wt:5.00,p:0,asw:0,ref:"U.S. Mint"}
+];
+
+// Conservative TRIAGE ranges — intentionally not claimed as mint tolerances.
+const bands={
+ // AJ² v1.1 screening logic:
+ // Strong = approximately within 2% of a known silver nominal weight.
+ // Inspect = light-side extension to approximately 3% for circulation wear.
+ // These are screening heuristics, NOT U.S. Mint manufacturing tolerances.
+ quarter:{strong:[[6.125,6.375]],possible:[[6.063,6.125]],nonsilver:[[5.45,5.90]]},
+ dime:{strong:[[2.450,2.550]],possible:[[2.425,2.450]],nonsilver:[[2.15,2.34]]},
+ half:{strong:[[12.25,12.75]],possible:[[12.125,12.25],[11.40,11.62]],nonsilver:[[11.05,11.38]]},
+ dollar:{strong:[[26.195,27.265],[24.098,25.082]],possible:[[25.928,26.195],[23.852,24.098]],nonsilver:[[22.20,23.10],[7.75,8.40]]},
+ nickel:{strong:[],possible:[[4.75,5.25]],nonsilver:[]}
+};
+
+function money(x){return "$"+x.toFixed(2)}
+function fmt(x){return x.toFixed(3).replace(/0+$/,"").replace(/\.$/,"")}
+function hit(w,a){return a.some(r=>w>=r[0]&&w<=r[1])}
+function nearest(d,w,onlySilver=false){
+ return refs.filter(x=>x.d===d && (!onlySilver||x.asw>0))
+   .map(x=>({...x,diff:Math.abs(w-x.wt)})).sort((a,b)=>a.diff-b.diff)[0];
+}
+function screening(d,w){
+ const b=bands[d];
+ if(hit(w,b.strong))return "strong";
+ if(hit(w,b.possible))return "possible";
+ if(hit(w,b.nonsilver))return "nonsilver";
+ return "unusual";
+}
+function rangesText(d){
+ const b=bands[d];
+ const f=a=>a.map(x=>`${x[0].toFixed(2)}–${x[1].toFixed(2)}<span class="unit-g">g</span>`).join(" or ");
+ return `<div class="rangebox"><div class="range-row">
+  ${b.strong.length?`<span class="range-pill r-good">Strong candidate: ${f(b.strong)}</span>`:""}
+  ${b.possible.length?`<span class="range-pill r-warn">Inspect further: ${f(b.possible)}</span>`:""}
+  ${b.nonsilver.length?`<span class="range-pill r-bad">Typical non-silver: ${f(b.nonsilver)}</span>`:""}
+ </div></div>`;
+}
+function cue(d){
+ if(d==="quarter") return {
+   title:"Quarter — what to look for next",
+   bullets:[
+    "For ordinary circulation Washington quarters, check whether the date is 1964 or earlier.",
+    "Look at the reeded edge: classic 90% silver generally appears silver-gray through the edge, while clad quarters commonly show a copper-colored core stripe.",
+    "Do not automatically reject a later proof-looking quarter: modern U.S. Mint silver proofs are 99.9% silver and weigh about 6.343 g.",
+    "If the surfaces are mirror-like or the coin has an S mint mark, treat it as a collector-issue candidate and inspect further."
+   ]
+ };
+ if(d==="dime") return {
+   title:"Dime — what to look for next",
+   bullets:[
+    "For ordinary circulation Roosevelt dimes, 1964 or earlier is the familiar 90% silver cutoff.",
+    "Inspect the edge for a solid silver-gray appearance instead of an obvious copper core stripe.",
+    "Modern silver proof dimes can weigh about 2.537 g and are collector issues, often with an S mint mark."
+   ]
+ };
+ if(d==="half") return {
+   title:"Half dollar — what to look for next",
+   bullets:[
+    "1964 Kennedy halves are 90% silver; earlier Franklin and Walking Liberty halves are also silver issues.",
+    "1965–1970 Kennedy circulation halves are 40% silver and have a nominal weight of 11.50 g.",
+    "Modern 99.9% silver proof halves weigh about 12.685 g.",
+    "The 11.50 g 40% silver half is very close to the 11.34 g clad half, so that zone always needs date/type verification."
+   ]
+ };
+ if(d==="dollar") return {
+   title:"Dollar — what to look for next",
+   bullets:[
+    "Large Morgan/Peace-style silver dollars are around 26.73 g.",
+    "40% silver Eisenhower collector dollars are around 24.59 g; clad Eisenhower dollars are around 22.68 g.",
+    "An Eisenhower candidate should be checked for the correct large design and collector-issue details; S-mint issues are especially relevant."
+   ]
+ };
+ return {
+   title:"Nickel — weight alone cannot separate it",
+   bullets:[
+    "Standard Jefferson nickels and wartime 35% silver-alloy nickels share the same 5.00 g nominal weight.",
+    "For 1942–1945 wartime silver nickels, inspect the reverse above Monticello for a large P, D, or S mint mark.",
+    "A nickel near 5.00 g should trigger visual inspection, not a silver conclusion."
+   ]
+ };
+}
+function edgeVisual(d){
+ if(d==="nickel") return `<svg viewBox="0 0 500 280" role="img" aria-label="Diagram showing large wartime nickel mint mark above Monticello">
+  <rect width="500" height="280" rx="18" fill="#06111b"/>
+  <circle cx="250" cy="132" r="102" fill="#d6dde3" stroke="#8394a3" stroke-width="4"/>
+  <path d="M158 142 L250 83 L342 142" fill="none" stroke="#72818d" stroke-width="8"/>
+  <rect x="166" y="142" width="168" height="49" fill="#aab6bf" stroke="#72818d" stroke-width="4"/>
+  <g fill="#71818d"><rect x="188" y="151" width="15" height="40"/><rect x="221" y="151" width="15" height="40"/><rect x="254" y="151" width="15" height="40"/><rect x="287" y="151" width="15" height="40"/></g>
+  <circle cx="250" cy="57" r="31" fill="none" stroke="#f0ba38" stroke-width="5"/>
+  <text x="250" y="66" text-anchor="middle" font-size="30" font-weight="900" fill="#f0ba38">P D S</text>
+  <text x="250" y="246" text-anchor="middle" font-size="17" font-weight="800" fill="#eef5fb">Wartime clue: LARGE mint mark above Monticello</text>
+ </svg>`;
+
+ return `<svg viewBox="0 0 500 280" role="img" aria-label="Diagram comparing silver-gray coin edge and copper-striped clad coin edge">
+  <rect width="500" height="280" rx="18" fill="#06111b"/>
+  <text x="128" y="39" text-anchor="middle" font-size="18" font-weight="900" fill="#3bd57a">SILVER CANDIDATE</text>
+  <rect x="35" y="68" width="186" height="60" rx="28" fill="#d8e0e6" stroke="#f5f8fa" stroke-width="4"/>
+  <g stroke="#8b99a4" stroke-width="2">${Array.from({length:18},(_,i)=>`<line x1="${49+i*9}" y1="73" x2="${49+i*9}" y2="123"/>`).join("")}</g>
+  <text x="128" y="154" text-anchor="middle" font-size="15" fill="#dce5ec">Mostly silver-gray edge</text>
+
+  <text x="372" y="39" text-anchor="middle" font-size="18" font-weight="900" fill="#ef6464">CLAD COMPARISON</text>
+  <rect x="279" y="68" width="186" height="60" rx="28" fill="#d8e0e6" stroke="#f5f8fa" stroke-width="4"/>
+  <rect x="285" y="91" width="174" height="14" rx="5" fill="#b76a43"/>
+  <g stroke="#8b99a4" stroke-width="2">${Array.from({length:18},(_,i)=>`<line x1="${293+i*9}" y1="73" x2="${293+i*9}" y2="123"/>`).join("")}</g>
+  <text x="372" y="154" text-anchor="middle" font-size="15" fill="#dce5ec">Copper-colored core stripe</text>
+
+  <circle cx="250" cy="211" r="37" fill="#d8e0e6" stroke="#8394a3" stroke-width="3"/>
+  <text x="250" y="208" text-anchor="middle" font-size="15" font-weight="900" fill="#12202c">CHECK</text>
+  <text x="250" y="226" text-anchor="middle" font-size="13" font-weight="800" fill="#12202c">DATE / TYPE</text>
+  <text x="250" y="266" text-anchor="middle" font-size="14" fill="#f0ba38">Weight gets it into the inspection pile. Visual details verify the candidate.</text>
+ </svg>`;
+}
+function showVerify(d){
+ const c=cue(d), el=document.getElementById("verify");
+ el.className="verify show";
+ el.innerHTML=`<div class="verify-grid"><div><h2>${c.title}</h2>
+ <div class="sub">The weight says this coin deserves a second look.</div>
+ <ul>${c.bullets.map(x=>`<li>${x}</li>`).join("")}</ul>
+ <div class="notice"><b>Do not clean the coin.</b> Cleaning can reduce collector value.</div>
+ </div><div class="visual">${edgeVisual(d)}</div></div>`;
+}
+function hideVerify(){const e=document.getElementById("verify");e.className="verify";e.innerHTML=""}
+function showRefs(){
+ const d=document.getElementById("denom").value;
+ document.getElementById("refs").innerHTML="<b>Nominal references:</b> "+refs.filter(x=>x.d===d).map(x=>`${x.name}: <b>${fmt(x.wt)}<span class="unit-g">g</span></b>`).join(" • ")+rangesText(d);
+}
+function renderTable(){
+ const spot=Math.max(0,Number(document.getElementById("spot").value)||0);
+ document.getElementById("table").innerHTML=refs.map(x=>`<tr><td>${x.name}</td><td><b>${fmt(x.wt)}<span class="unit-g">g</span></b></td>
+ <td>${x.p?Math.round(x.p*1000)/10+"%":"0%"}</td><td>${x.asw?x.asw.toFixed(5):"—"}</td>
+ <td>${x.asw?money(x.asw*spot):"—"}</td><td><span class="pill">${x.ref}</span></td></tr>`).join("");
+}
+function check(){
+ const d=document.getElementById("denom").value;
+ const w=Number(document.getElementById("weight").value);
+ const spot=Math.max(0,Number(document.getElementById("spot").value)||0);
+ const out=document.getElementById("result");
+ if(!Number.isFinite(w)||w<=0){out.innerHTML=`<div class="status bad">ENTER A VALID WEIGHT</div><div class="detail">Use grams and enter the reading shown on the scale.</div>`;hideVerify();return}
+
+ if(d==="nickel"){
+   out.innerHTML=`<div class="status warn">INSPECT FURTHER — WEIGHT CANNOT SEPARATE THESE</div>
+   <div class="detail">Measured: <b>${w.toFixed(2)}<span class="unit-g">g</span></b>. Both the wartime silver-alloy Jefferson nickel and the standard Jefferson nickel have a nominal weight of <b>5.00<span class="unit-g">g</span></b>.</div>`;
+   showVerify(d);return;
+ }
+ const level=screening(d,w), near=nearest(d,w), sNear=nearest(d,w,true);
+ const diff=Math.abs(w-near.wt);
+ const melt=sNear?sNear.asw*spot:0;
+
+ if(level==="strong"){
+   out.innerHTML=`<div class="status good">STRONG SILVER CANDIDATE — SET ASIDE</div>
+   <div class="detail">The measured weight falls in a conservative silver-candidate screening range. Now verify the date/type and visual clues below.</div>
+   <div class="metrics"><div class="metric"><small>Your weight</small><b>${w.toFixed(2)}<span class="unit-g">g</span></b></div>
+   <div class="metric"><small>Nearest published spec</small><b>${fmt(near.wt)}<span class="unit-g">g</span></b></div>
+   <div class="metric"><small>Closest match</small><b>${near.name}</b></div>
+   <div class="metric"><small>Difference</small><b>${diff.toFixed(2)}<span class="unit-g">g</span></b></div></div>
+   <div class="detail">If the closest silver type is confirmed, estimated nominal melt at $${spot.toFixed(2)}/oz: <span class="money">${money(melt)}</span>.</div>`;
+   showVerify(d);return;
+ }
+ if(level==="possible"){
+   out.innerHTML=`<div class="status warn">POSSIBLE SILVER — INSPECT FURTHER</div>
+   <div class="detail">This weight is close enough to a known silver specification to justify a visual check, but weight alone is not strong evidence. The yellow range is intentionally limited to roughly the light-side 2–3% zone for possible circulation wear.</div>
+   <div class="metrics"><div class="metric"><small>Your weight</small><b>${w.toFixed(2)}<span class="unit-g">g</span></b></div>
+   <div class="metric"><small>Nearest published spec</small><b>${fmt(near.wt)}<span class="unit-g">g</span></b></div>
+   <div class="metric"><small>Closest match</small><b>${near.name}</b></div>
+   <div class="metric"><small>Difference</small><b>${diff.toFixed(2)}<span class="unit-g">g</span></b></div></div>
+   <div class="detail">If the closest silver type is confirmed, nominal melt would be about <span class="money">${money(melt)}</span>.</div>`;
+   showVerify(d);return;
+ }
+ if(level==="nonsilver"){
+   out.innerHTML=`<div class="status bad">LIKELY NON-SILVER BY WEIGHT</div>
+   <div class="detail">Measured: <b>${w.toFixed(2)}<span class="unit-g">g</span></b>. The nearest common specification is <b>${near.name}</b> at ${fmt(near.wt)}<span class="unit-g">g</span>.</div>
+   <div class="small">If the coin looks old, proof-like, unusual, damaged, or obviously different from the selected denomination, inspect it manually anyway.</div>`;
+   hideVerify();return;
+ }
+ out.innerHTML=`<div class="status warn">UNUSUAL WEIGHT — MANUAL CHECK</div>
+ <div class="detail">Measured: <b>${w.toFixed(2)}<span class="unit-g">g</span></b>. It does not meet AJ²'s silver-candidate weight threshold. Nearest published reference is <b>${near.name}</b> at ${fmt(near.wt)}<span class="unit-g">g</span>.</div>
+ <div class="small">Possible causes include heavy wear or damage, an incorrect denomination selection, a foreign coin, a special issue, an error, a counterfeit, or scale error.</div>`;
+ showVerify(d);
+}
+document.getElementById("check").addEventListener("click",check);
+document.getElementById("weight").addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+document.getElementById("denom").addEventListener("change",()=>{showRefs();hideVerify()});
+document.getElementById("spot").addEventListener("input",renderTable);
+showRefs();renderTable();
+})();
+</script>
+</body>
+</html>
